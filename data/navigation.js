@@ -1,0 +1,2 @@
+const titles=['','Nghề dạy học','Quá trình học ngoại ngữ','Tiếng Đức từ góc nhìn DaF','Bài tập và tương tác','Học liệu và phương tiện','Chương trình và giáo án','Kiểm tra và đánh giá','Dạy trẻ em','Dạy học với công nghệ','Dạy thanh thiếu niên'];
+const actions=[['path','route','Đọc theo chủ đề'],['index','abc','Tra thuật ngữ'],['saved','mark','Đã lưu và ghi chú'],['about','info','Nguồn và thiết kế']];

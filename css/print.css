@@ -1,0 +1,21 @@
+@media print {
+  aside,header,.thumb,.rail,footer,textarea,.links,details.note,#body {
+    display:none!important
+  }
+  main {
+    margin:0
+  }
+  .print {
+    display:block
+  }
+  .print article {
+    break-before:page;
+    font-size:11pt
+  }
+  .print h2 {
+    font-size:21pt
+  }
+  h3 {
+    break-after:avoid
+  }
+}

@@ -1,0 +1,121 @@
+aside {
+  position:fixed;
+  z-index:4;
+  top:0;
+  left:0;
+  width:var(--side);
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  background:linear-gradient(165deg,#e4efff,#f4f8fe 44%,#edf4ff);
+  border-right:1px solid var(--line)
+}
+.brand {
+  font-size:26px;
+  font-weight:700;
+  letter-spacing:-1px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:25px 23px 20px;
+  color:#113b72
+}
+.brand small {
+  display:block;
+  letter-spacing:1.6px;
+  font-size:10px;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-top:-4px
+}
+.search {
+  display:flex;
+  gap:9px;
+  align-items:center;
+  border:1px solid #97aecb;
+  background:white;
+  border-radius:9px;
+  margin:0 17px 16px;
+  padding:9px 12px;
+  color:var(--muted)
+}
+.search input {
+  width:100%;
+  min-width:0;
+  border:0;
+  background:none;
+  color:#153759
+}
+.search input::placeholder {
+  color:#546984
+}
+.lib {
+  overflow:auto;
+  padding:0 13px 18px;
+  scrollbar-width:thin;
+  flex:1
+}
+.lib a,.lib button,.tools button {
+  display:flex;
+  width:100%;
+  align-items:center;
+  gap:12px;
+  padding:10px 11px;
+  border-radius:8px;
+  line-height:1.4;
+  font-weight:550;
+  font-size:14px
+}
+.lib .on {
+  background:#1554a6;
+  color:white
+}
+.lib .num {
+  font:600 13px Consolas,monospace;
+  color:#426794
+}
+.lib .on .num {
+  color:#d6edff
+}
+.lib .sub {
+  font-size:13px;
+  display:block;
+  padding:7px 10px 7px 15px;
+  margin-left:17px;
+  width:calc(100% - 17px);
+  border-left:1px solid #b5cae5;
+  border-radius:0;
+  color:#455d79;
+  font-weight:400
+}
+.lib .sel {
+  color:#0a499c;
+  border-left:3px solid #1b65c7;
+  font-weight:700
+}
+.label {
+  font-size:11px;
+  text-transform:uppercase;
+  font-weight:700;
+  letter-spacing:1.5px;
+  color:var(--muted);
+  margin:23px 10px 10px
+}
+.tools {
+  padding:9px 16px 15px;
+  border-top:1px solid var(--line)
+}
+.progress {
+  height:4px;
+  background:#d6e3f6;
+  border-radius:3px;
+  margin:6px 7px
+}
+.progress div {
+  background:#1571ce;
+  height:100%
+}
+.tools small {
+  padding-left:7px;
+  color:var(--muted)
+}

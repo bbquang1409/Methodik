@@ -1,0 +1,53 @@
+* {
+  box-sizing:border-box
+}
+html {
+  scroll-padding-top:84px
+}
+body {
+  margin:0;
+  font:15px/1.55 "Segoe UI",Arial,sans-serif;
+  color:#152d4c;
+  --blue:#1355ae;
+  --line:#dbe5f0;
+  --muted:#516782;
+  --size:18px;
+  --side:291px
+}
+button,input,textarea {
+  font:inherit;
+  color:inherit
+}
+button,a {
+  cursor:pointer;
+  text-decoration:none;
+  color:inherit
+}
+button {
+  border:0;
+  background:none;
+  padding:0;
+  text-align:left
+}
+button:hover,a:hover {
+  color:#084898;
+  background:#e4effe
+}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible {
+  outline:3px solid #dc841d;
+  outline-offset:2px
+}
+svg {
+  display:block;
+  flex:none
+}
+.glyph {
+  display:inline-block;
+  width:19px;
+  height:19px;
+  flex:none;
+  filter:invert(32%) sepia(16%) saturate(1290%) hue-rotate(173deg)
+}
+.primary .glyph {
+  filter:brightness(0) invert(1)
+}

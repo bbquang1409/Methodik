@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="art" viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice">
+<defs>
+<pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+<circle cx="2" cy="2" r="1" fill="#fff" opacity=".25"/>
+</pattern>
+</defs>
+<path fill="url(#grid)" d="M0 0h300v190H0z"/>
+<g transform="translate(157 96) rotate(-14)" stroke="#c7edff" stroke-width="1.2">
+<rect x="-47" y="-60" width="109" height="141" rx="6" fill="#215ca3"/>
+<rect x="-52" y="-66" width="109" height="141" rx="6" fill="#81b7e5"/>
+<rect x="-57" y="-72" width="109" height="141" rx="6" fill="#f5faff"/>
+<path fill="#d6e9fc" d="M-48 -72h5V69h-5z"/>
+<path d="M-30 -45H29M-30 -38H13M-30 46H30" stroke="#75a4d7" stroke-width="2"/>
+<text x="-32" y="24" font-size="51" font-family="Georgia" fill="#2159a0" stroke="none">10</text>
+<path fill="#0a458d" stroke="none" d="M16 -72H35V-22L25 -30L16 -22Z"/>
+</g>
+</svg>

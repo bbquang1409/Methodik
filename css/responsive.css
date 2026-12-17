@@ -1,0 +1,138 @@
+@media(max-width:1180px) {
+  .columns {
+    grid-template-columns:1fr
+  }
+  .rail {
+    display:none
+  }
+  .wrap {
+    max-width:880px
+  }
+  body {
+    --side:262px
+  }
+}
+@media(max-width:880px) {
+  .mobile {
+    display:inline-flex
+  }
+  aside {
+    display:none
+  }
+  body.open aside {
+    display:flex;
+    width:min(88vw,340px)
+  }
+  body.open #shade {
+    display:block;
+    position:fixed;
+    inset:0;
+    background:#10284970;
+    z-index:3
+  }
+  body.open {
+    overflow:hidden
+  }
+  main {
+    margin:0
+  }
+  .brand {
+    margin:14px 18px
+  }
+  .brand button {
+    margin-left:auto
+  }
+  .tools {
+    padding-bottom:12px
+  }
+  header {
+    min-height:55px;
+    padding:0 12px;
+    gap:1px
+  }
+  .wrap {
+    padding-top:18px
+  }
+  .mast {
+    padding:23px
+  }
+  .thumb {
+    display:flex;
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    z-index:2;
+    justify-content:space-evenly;
+    padding:6px 0 calc(6px + env(safe-area-inset-bottom));
+    background:#fff;
+    border-top:1px solid var(--line)
+  }
+  .thumb button {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    min-height:44px;
+    font-size:14px;
+    font-weight:600;
+    padding:0 7px
+  }
+  .columns {
+    margin-top:25px
+  }
+  html {
+    scroll-padding-top:66px
+  }
+  .search input {
+    font-size:16px
+  }
+}
+@media(max-width:560px) {
+  .wrap {
+    padding:12px 18px 110px
+  }
+  .mast {
+    padding:20px;
+    border-radius:12px
+  }
+  .mast h1 {
+    max-width:96%;
+    font-size:23px
+  }
+  .mast p {
+    font-size:14px;
+    max-width:90%
+  }
+  .art {
+    opacity:.12;
+    width:40%;
+    right:-36px
+  }
+  .art text {
+    display:none
+  }
+  .mast h1 {
+    overflow-wrap:anywhere
+  }
+  .crumb {
+    font-size:13px
+  }
+  .key {
+    padding:13px 15px
+  }
+  .over {
+    font-size:11px
+  }
+  h2 {
+    font-size:28px
+  }
+  article {
+    line-height:1.7
+  }
+  .hidephone {
+    display:none
+  }
+  footer button {
+    padding:9px 11px
+  }
+}
