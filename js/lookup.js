@@ -30,13 +30,13 @@
   const card=document.createElement('div')
   card.className='word-card';card.hidden=true
   card.setAttribute('role','dialog');card.setAttribute('aria-label','Wörterbuch')
-  card.innerHTML='<button class="word-close" aria-label="Schließen">×</button><div class="word-copy"></div><button class="word-reveal" aria-expanded="false">Bedeutung einblenden</button>'
+  card.innerHTML='<button class="word-close" aria-label="Schließen">×</button><div class="word-copy" role="button" tabindex="0" aria-expanded="false" aria-description="Antippen für die vietnamesische Bedeutung"></div>'
   document.body.append(card)
-  const copy=card.querySelector('.word-copy'),reveal=card.querySelector('.word-reveal')
-  let current,cleanup,serial=0,keyboard=false,enabled=true
+  const copy=card.querySelector('.word-copy')
+  let current,cleanup,leaveTimer,entered=false,serial=0,keyboard=false,enabled=true
   try{enabled=localStorage.getItem('methodik.words')!=='off'}catch{}
   function close(restore=false){
-    serial++;cleanup?.();cleanup=null
+    clearTimeout(leaveTimer);leaveTimer=null;serial++;cleanup?.();cleanup=null
     if(current){
       current.setAttribute('aria-expanded','false')
       if(restore)current.focus({preventScroll:true})
@@ -44,14 +44,13 @@
     card.hidden=true;current=null
   }
   function translate(on){
-    reveal.setAttribute('aria-expanded',String(on))
-    reveal.textContent=on?'Bedeutung ausblenden':'Bedeutung einblenden'
+    copy.setAttribute('aria-expanded',String(on))
     copy.querySelectorAll('[lang=vi]').forEach(el=>el.hidden=!on)
   }
   function show(el,e){
     if(el===current){close();return}
     close()
-    current=el;keyboard=e.detail===0
+    entered=false;current=el;keyboard=e.detail===0
     el.setAttribute('aria-expanded','true')
     copy.replaceChildren()
     const entries=dict.get(el.dataset.word)
@@ -65,6 +64,7 @@
       copy.append(box)
     }
     translate(false);card.style.visibility='hidden';card.hidden=false;card.scrollTop=0
+    let placement='bottom-start'
     const stamp=serial
     const update=async()=>{
       if(stamp!==serial)return
@@ -72,8 +72,8 @@
       const bottom=$('thumb').offsetHeight
       if(!el.isConnected||r.bottom<=top||r.top>=innerHeight-bottom){close();return}
       const padding={top:top+6,bottom:bottom+6,left:10,right:10}
-      const result=await ui.computePosition(el,card,{strategy:'fixed',placement:'bottom-start',middleware:[
-        ui.inline(),ui.offset(8),ui.flip({padding, fallbackPlacements:['top-start']}),
+      const result=await ui.computePosition(el,card,{strategy:'fixed',placement,middleware:[
+        ui.inline(),ui.offset(8),ui.flip({padding, fallbackPlacements:[placement==='bottom-start'?'top-start':'bottom-start']}),
         ui.shift({padding}),ui.size({padding,apply({availableHeight,availableWidth}){
           if(stamp!==serial)return
           card.style.maxHeight=Math.max(72,Math.floor(availableHeight))+'px'
@@ -81,13 +81,35 @@
         }})
       ]})
       if(stamp!==serial)return
+      placement=result.placement
       Object.assign(card.style,{left:result.x+'px',top:result.y+'px',visibility:'visible'})
     }
     cleanup=ui.autoUpdate(el,card,update)
-    if(keyboard)update().then(()=>{if(stamp===serial)reveal.focus({preventScroll:true})})
+    if(keyboard)update().then(()=>{if(stamp===serial)copy.focus({preventScroll:true})})
   }
   card.querySelector('.word-close').onclick=()=>close(keyboard)
-  reveal.onclick=()=>translate(reveal.getAttribute('aria-expanded')!=='true')
+  copy.onclick=()=>translate(true)
+  copy.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();translate(true)}
+  }
+  // Let the pointer travel from the word across the small gap to the card.
+  function cancelLeave(){clearTimeout(leaveTimer);leaveTimer=null}
+  function leave(e){
+    if(!current||keyboard||e.pointerType!=='mouse'||leaveTimer!=null)return
+    leaveTimer=setTimeout(()=>close(),140)
+  }
+  document.addEventListener('pointermove',e=>{
+    if(!current||e.pointerType!=='mouse')return
+    if(card.contains(e.target)){entered=true;return cancelLeave()}
+    if(entered)return leave(e)
+    if(current.contains(e.target))return cancelLeave()
+    const a=current.getBoundingClientRect(),b=card.getBoundingClientRect()
+    const y=b.top>=a.bottom?[a.bottom,b.top]:[b.bottom,a.top]
+    if(e.clientY>=y[0]&&e.clientY<=y[1]&&e.clientX>=Math.min(a.left,b.left)&&e.clientX<=Math.max(a.right,b.right))return cancelLeave()
+    leave(e)
+  },true)
+  document.documentElement.addEventListener('pointerleave',leave)
+  card.addEventListener('pointerenter',cancelLeave)
   document.addEventListener('pointerdown',e=>{if(current&&!card.contains(e.target)&&!current.contains(e.target))close()},true)
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current){e.preventDefault();close(true)}},true)
   document.addEventListener('focusin',e=>{if(current&&!card.contains(e.target)&&!current.contains(e.target))close()})
