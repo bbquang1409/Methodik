@@ -1,0 +1,11 @@
+header #lang{flex:none;background:#155baa;color:white;padding:0 13px;font-size:14px;min-height:44px;border-radius:10px}
+header #lang:hover{background:#104886}
+.wrap,.lib a,.tools,.thumb{overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:880px){
+ header button{min-height:44px;min-width:44px}
+ header #lang{padding:0 9px;font-size:13px}
+ header .crumb{flex-direction:column;align-items:start}
+ header .release{margin:0;font-size:11px}
+}
+@media(max-width:369px){header .mini-logo{display:none}header{padding-inline:5px}}
+@media(max-width:315px){header button{min-width:35px;padding-inline:2px}}

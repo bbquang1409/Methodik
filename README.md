@@ -1,6 +1,6 @@
-# Methodik
+# Methodik v1.2.0
 
-[Đọc Methodik online](https://bbquang1409.github.io/Methodik/)
+Mỗi lần tải trang, app mở bằng tiếng Đức. Bấm Tiếng Việt để xem giải thích và Deutsch để quay lại. Hai bản dùng chung ghi chú, dấu trang và tiến độ trên cùng trình duyệt và đường dẫn. Bản Đức được biên soạn từ bản tổng hợp tiếng Việt, chưa đối chiếu từng câu với PDF gốc.
 
 Tài liệu tự học độc lập về phương pháp dạy tiếng Đức. Gồm 40 chương và 10 đề tài khảo sát dựa trên bộ Deutsch Lehren Lernen.
 
@@ -11,6 +11,7 @@ Tải mã nguồn và giải nén cả thư mục rồi mở index.html bằng C
 - index.html tạo khung trang và nạp các tệp theo thứ tự với defer.
 - assets/brand chứa logo. assets/covers chứa bìa từng cuốn. assets/icons chứa các biểu tượng SVG.
 - css chia theo nền tảng, sidebar, bố cục, bài đọc, màn hình nhỏ và bản in.
+- data/de chứa bản Đức theo từng cuốn. Giữ đúng thứ tự chương và các mục tương ứng với bản Việt. Mục cuối mỗi cuốn là PEP. js/language.js phụ trách chuyển ngôn ngữ.
 - data/books có một tệp cho mỗi DLL. Sửa đúng tệp của cuốn cần cập nhật. Dữ liệu dùng JavaScript thuần để mở trực tiếp qua file://.
 - data/navigation.js lưu tên rút gọn. data/reading-paths.js định nghĩa bảy tuyến đọc.
 - data/reference/glossary.js lưu chỉ mục trang PDF và nghĩa thuật ngữ theo cùng thứ tự.
