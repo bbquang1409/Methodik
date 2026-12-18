@@ -1,4 +1,4 @@
-let de = true;
+let de = state.lang !== 'vi';
 const tr = (german,vietnamese) => de ? german : vietnamese;
 const viBooks = JSON.parse(JSON.stringify(books));
 const viTitles = titles.slice(), viActions = actions.map(a=>a[2]);
@@ -32,7 +32,7 @@ function switchLang(){
   const index=before.findIndex(r=>r.height && r.bottom>y);
   const r=before[index], offset=r?y-r.top:0;
   const top=window.scrollY;
-  de=!de;
+  de=!de;state.lang=de?'de':'vi';
   applyLanguage();
   render();
   details().forEach((d,i)=>d.open=!!open[i]);

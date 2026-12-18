@@ -1,0 +1,13 @@
+#account{flex:none;color:#0e5096;background:#deedff;border-radius:12px;margin:5px 14px;padding:10px 13px;font-size:14px;font-weight:600;min-height:44px}
+#accountPanel{color:#193555;background:white;width:min(420px,94vw);border:none;border-radius:20px;padding:22px;overflow-wrap:anywhere;max-height:88dvh}
+#accountPanel::backdrop{background:#15375c66}
+#accountPanel h2{margin:5px 0 14px;font-size:21px}
+#accountPanel form{float:right}
+#accountPanel button,#webReader{padding:10px 13px;border-radius:12px;background:#e8f3ff;min-height:44px;color:#09509a;font-weight:600;margin:3px}
+#accountPanel #login,#accountPanel #sync{color:white;background:#0959ae}
+#accountPanel #cloudPhase{color:#105998;font-weight:600}
+#accountPanel hr{border:0;border-top:1px solid #dee7f2;margin:18px 0}
+#accountPanel button:disabled{opacity:.55}
+#accountPanel [hidden]{display:none}
+@media print{#account,#accountPanel{display:none}}
+@media(max-height:540px){aside{overflow:auto}.lib{min-height:112px}}

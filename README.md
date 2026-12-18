@@ -1,6 +1,8 @@
-# Methodik v1.2.0
+# Methodik v1.3.0
 
-Mỗi lần tải trang, app mở bằng tiếng Đức. Bấm Tiếng Việt để xem giải thích và Deutsch để quay lại. Hai bản dùng chung ghi chú, dấu trang và tiến độ trên cùng trình duyệt và đường dẫn. Bản Đức được biên soạn từ bản tổng hợp tiếng Việt, chưa đối chiếu từng câu với PDF gốc.
+Google Login, đồng bộ và sao lưu JSON trong Mục lục → Tài khoản. Xem [hướng dẫn](shared/README.md) trước khi triển khai.
+
+Mặc định tiếng Đức. App nhớ ngôn ngữ đã chọn. Bấm Tiếng Việt để xem giải thích và Deutsch để quay lại. Hai bản dùng chung ghi chú, dấu trang và tiến độ trên cùng trình duyệt và đường dẫn. Bản Đức được biên soạn từ bản tổng hợp tiếng Việt, chưa đối chiếu từng câu với PDF gốc.
 
 Tài liệu tự học độc lập về phương pháp dạy tiếng Đức. Gồm 40 chương và 10 đề tài khảo sát dựa trên bộ Deutsch Lehren Lernen.
 
