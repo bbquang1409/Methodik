@@ -1,43 +1,24 @@
 // Local dictionary for the German reader. No notes or selected text leave the device.
 (()=>{
   const root=$('body'), ui=window.FloatingUIDOM
-  if(!ui||!window.methodikWords0||!window.methodikWords1)return
-  const dict=new Map(), labels=['Nomen','Verb','Adjektiv / Adverb']
-  function add(entry,forms){
-    for(const f of forms.filter(Boolean)){
-      const list=dict.get(f)||[]
-      if(!list.includes(entry))list.push(entry)
-      dict.set(f,list)
-    }
-  }
-  for(const [name,aliases,ex,vi,type] of [...methodikWords0,...methodikWords1]){
-    const base=name.replace(/^(der|die|das) /,'')
-    const phrase=name.includes(' ')&&type!==0
-    const forms=aliases.includes(' ' )&&['eine Entscheidung treffen','zur Verfügung stehen'].includes(name)?[aliases]:aliases.split(' ')
-    const plural=['die Lernenden','die Lehrenden','die Jugendlichen'].includes(name)?'Plural':forms[0]?'Pl. '+forms[0]:''
-    const kind=type===0?['Nomen',plural].filter(Boolean).join(' · '):phrase?'Wendung':type===2&&['anhand'].includes(name)?'Präposition':labels[type]
-    add({name,kind,ex,vi},[base,...forms])
-  }
-  const articles='die die die das die die die die die die das die das die die die die die das der das die das die die die die die die das die die das'.split(' ')
-  const singular={Lernstrategien:'Lernstrategie',Arbeitsformen:'Arbeitsform',Lernfelder:'Lernfeld',Lesestile:'Lesestil'}
-  Object.keys(terms).forEach((word,i)=>{
-    if(dict.has(word))return
-    const base=singular[word]||word
-    add({name:articles[i]+' '+base,kind:'DLL · Fachbegriff'+(base!==word?' · Pl. '+word:''),ex:deDefs[i],vi:defs[i]},[word,base,word.replace('-',' '),...(word==='Rückmeldung'?['Rückmeldungen']:[])])
-  })
-  const alternatives=Array.from(dict.keys()).filter(k=>k.includes(' ')).sort((a,b)=>b.length-a.length)
-  const pattern=new RegExp('(?<![\\p{L}\\p{M}-])(?:'+alternatives.join('|')+'|[\\p{L}\\p{M}]+(?:-[\\p{L}\\p{M}]+)*)(?![\\p{L}\\p{M}-])','gu')
+  const defs=window.methodikReaderWords, groups=window.methodikReaderMarks
+  if(!ui||!defs||!groups)return
+  let mode='focus'
+  try{
+    mode=localStorage.getItem('methodik.lookupMode')||(localStorage.getItem('methodik.words')==='off'?'off':'focus')
+  }catch{}
+  if(!['focus','all','quiet','off'].includes(mode))mode='focus'
   const card=document.createElement('div')
   card.className='word-card';card.hidden=true
   card.setAttribute('role','dialog');card.setAttribute('aria-label','Wörterbuch')
   card.innerHTML='<button class="word-close" aria-label="Schließen">×</button><div class="word-copy" role="button" tabindex="0" aria-expanded="false" aria-description="Antippen für die vietnamesische Bedeutung"></div>'
   document.body.append(card)
   const copy=card.querySelector('.word-copy')
-  let current,cleanup,leaveTimer,entered=false,serial=0,keyboard=false,enabled=true
-  try{enabled=localStorage.getItem('methodik.words')!=='off'}catch{}
+  let current,cleanup,leaveTimer,entered=false,serial=0,keyboard=false
   function close(restore=false){
     clearTimeout(leaveTimer);leaveTimer=null;serial++;cleanup?.();cleanup=null
     if(current){
+      root.querySelectorAll('.word-related').forEach(w=>w.classList.remove('word-related'))
       current.setAttribute('aria-expanded','false')
       if(restore)current.focus({preventScroll:true})
     }
@@ -52,8 +33,11 @@
     close()
     entered=false;current=el;keyboard=e.detail===0
     el.setAttribute('aria-expanded','true')
+    if(el.dataset.pair)el.parentElement.querySelectorAll('.word-hit').forEach(w=>{
+      if(w!==el&&w.dataset.pair===el.dataset.pair)w.classList.add('word-related')
+    })
     copy.replaceChildren()
-    const entries=dict.get(el.dataset.word)
+    const entries=el._entries
     for(const item of entries){
       const box=document.createElement('div')
       for(const [tag,txt] of [['strong',item.name],['small',item.kind],['p',item.ex],['p',item.vi]]){
@@ -120,29 +104,35 @@
   root.addEventListener('keydown',e=>{
     if(e.target.matches('.word-hit')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
   })
-  function mark(container){
-    const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT)
-    const nodes=[]
+  function mark(container,items,header=false){
+    if(!container)return
+    const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT),nodes=[]
     while(walker.nextNode()){
       const n=walker.currentNode
-      if(!n.parentElement.closest('a,button,textarea,input,summary,.over,.sref,small,.key b,.word-hit'))nodes.push(n)
+      if(!n.parentElement.closest('button,textarea,summary,small,.key b,.example .over,.sref,.word-hit'))nodes.push(n)
     }
     for(const node of nodes){
-      const text=node.data,frag=document.createDocumentFragment()
+      const text=node.data
+      const match=items.find(([s])=>s===text.trim()||header&&text.includes('　/　'+s+'　·'))
+      if(!match)continue
+      const [s,hits]=match,offset=text.indexOf(s),frag=document.createDocumentFragment()
       let pos=0
-      for(const match of text.matchAll(pattern)){
-        const str=match[0],index=match.index
-        let key=dict.has(str)?str:str.toLowerCase()
-        if(!dict.has(key))continue
-        if(key==='Stellen'&&/^\s+(Sie|wir)\b/.test(text.slice(index+str.length)))continue
-        if(key==='Fragen'&&/^\s+Sie\b/.test(text.slice(index+str.length)))continue
-        if(key==='einigen'&&!/sich\s+$/i.test(text.slice(0,index)))continue
-        const span=document.createElement('span')
-        span.className='word-hit';span.dataset.word=key;span.textContent=str
-        span.setAttribute('role','button');span.setAttribute('aria-expanded','false')
-        span.setAttribute('aria-haspopup','dialog');span.tabIndex=0
-        frag.append(text.slice(pos,index),span)
-        pos=index+str.length
+      for(const [a,str,ids,pair,type] of hits){
+        const i=a+offset
+        if(i<pos||text.slice(i,i+str.length)!==str)continue
+        const el=document.createElement('span')
+        el.className='word-hit word-'+type
+        el._entries=ids.map(id=>{
+          const [name,ex,vi]=defs[id]
+          const kind=type==='S'?'Gesprächsfunktion':pair?'Zusammengehörige Teile':'Im Kontext'
+          return {name,ex,vi,kind}
+        })
+        el.textContent=str
+        el.dataset.word=el._entries[0].name
+        if(pair)el.dataset.pair=pair
+        el.setAttribute('role','button');el.setAttribute('aria-expanded','false')
+        el.setAttribute('aria-haspopup','dialog');el.tabIndex=0
+        frag.append(text.slice(pos,i),el);pos=i+str.length
       }
       if(pos){frag.append(text.slice(pos));node.replaceWith(frag)}
     }
@@ -150,24 +140,29 @@
   function mount(){
     close()
     const article=root.querySelector('article')
-    if(!de||!article||article.querySelector('.word-toggle'))return
-    const control=document.createElement('button')
+    if(!de||!article||!cur||article.querySelector('.word-toggle'))return
+    const control=document.createElement('select')
     control.className='word-toggle'
-    control.title='Unterstrichene Wörter antippen, um die Erklärung zu lesen'
-    const line=article.querySelector('.over')
-    line.classList.add('word-line');line.append(control)
+    control.setAttribute('aria-label','Wörterbuch und Markierungen')
+    for(const [value,label] of [['focus','Fachbegriffe'],['all','Alle Wörter'],['quiet','Lesemodus'],['off','Wörterbuch aus']]){
+      control.add(new Option(label,value))
+    }
+    control.value=mode
+    const line=article.querySelector('.over'),header=document.createElement('span')
+    header.append(...line.childNodes);line.append(header,control);line.classList.add('word-line')
     function paint(){
-      control.setAttribute('aria-pressed',String(enabled))
-      control.textContent=enabled?'Aa  ·  Wörterbuch an':'Aa  ·  Wörterbuch aus'
-      if(enabled)mark(article)
-      else{
-        article.querySelectorAll('.word-hit').forEach(w=>w.replaceWith(w.textContent))
-        article.normalize()
+      root.dataset.lookup=mode
+      if(mode==='off'){
+        root.querySelectorAll('.word-hit').forEach(w=>w.replaceWith(w.textContent))
+        root.normalize()
+      }else if(!article.querySelector('.word-hit')){
+        mark(root.querySelector('.mast'),groups[cur.n+'-b']||[])
+        mark(article,groups[cur.id]||[],true)
       }
     }
-    control.onclick=()=>{
-      close();enabled=!enabled;paint()
-      try{localStorage.setItem('methodik.words',enabled?'on':'off')}catch{}
+    control.onchange=()=>{
+      close();mode=control.value;paint()
+      try{localStorage.setItem('methodik.lookupMode',mode)}catch{}
     }
     paint()
   }

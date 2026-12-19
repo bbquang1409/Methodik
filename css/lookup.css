@@ -15,3 +15,11 @@
 .word-copy{padding:16px 18px 10px;cursor:pointer;touch-action:manipulation}
 .word-copy:focus-visible{outline:2px solid #146ac2;outline-offset:-3px;border-radius:14px}
 @media print{.word-toggle,.word-card{display:none!important}.word-hit{text-decoration:none}}
+
+.word-line>span{flex:1 1 14rem;min-width:0;overflow-wrap:anywhere}
+select.word-toggle{font-size:16px;max-width:100%;min-height:44px;padding:7px 10px;border:1px solid #9bbfe0;cursor:pointer}
+.mast .word-hit{text-decoration-color:currentColor}
+[data-lookup=focus] .word-W,[data-lookup=focus] .word-S,[data-lookup=quiet] .word-hit{text-decoration:none}
+[data-lookup=all] .word-S{text-decoration:underline dashed #548d82 1px}
+.word-hit.word-related{background:#d8edff;color:#064f99;text-decoration:none}
+.word-copy{overflow-wrap:anywhere}
