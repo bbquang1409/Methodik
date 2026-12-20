@@ -3,17 +3,101 @@
   const root=$('body'), ui=window.FloatingUIDOM
   const defs=window.methodikReaderWords, groups=window.methodikReaderMarks
   if(!ui||!defs||!groups)return
+  // Extend the dictionary loaded by the reader without changing its source files.
+  function enrich(w,m){
+const rows=`überprüfbar|An konkreten Beobachtungen lässt sich feststellen, ob die Aussage stimmt.|có thể kiểm chứng bằng những gì quan sát được
+verlässlich|Die Lernenden können fest damit rechnen, dass ihnen diese Zeit zur Verfügung steht.|học viên biết chắc mình sẽ có khoảng thời gian này để chuẩn bị
+überschaubar|Die Unterschiede sind so begrenzt, dass man sie gut miteinander vergleichen kann.|chỉ chọn vài điểm khác nhau để học viên dễ đối chiếu
+sämtlich|Hier ist wirklich jedes unbekannte Wort gemeint, ohne Ausnahme.|tất cả các từ chưa biết, không sót từ nào
+unmittelbar|Die Rückmeldung folgt direkt auf den Versuch, solange die Form noch präsent ist.|phản hồi ngay khi học viên vừa thử dùng mẫu câu
+verdeutlichen|Etwas an einem Beispiel oder durch eine Handlung leichter verständlich machen.|làm rõ bằng ví dụ hoặc hành động
+berichtigen|Eine fehlerhafte Angabe durch die richtige ersetzen.|sửa lại thông tin cho đúng
+signalisieren|Durch die Wortwahl indirekt zeigen, dass man mit einer Situation vertraut ist.|qua cách nói, cho thấy mình biết cách ứng xử trong tình huống đó
+erleichtern|Dafür sorgen, dass jemand eine Aufgabe mit weniger Mühe bewältigt.|giúp học viên làm việc đó dễ hơn
+eindeutig|So klar, dass nur eine Deutung möglich ist.|rõ ràng, không thể hiểu theo hai cách
+vorgegeben|Schon vor der Bearbeitung festgelegt. Die Lernenden wählen diesen Teil nicht selbst.|đã được ấn định sẵn trong bài
+nachvollziehbar|So dargestellt, dass andere den Gedankengang oder die einzelnen Schritte verstehen können.|người khác có thể theo dõi và hiểu được từng bước
+beobachtbar|Was jemand tut oder sagt, lässt sich direkt sehen oder hören.|có thể nhận ra qua lời nói hoặc hành động cụ thể
+zugänglich|So gestaltet, dass auch Lernende auf diesem Sprachniveau die Aufgabe verstehen und bearbeiten können.|vừa sức để học viên ở trình độ này hiểu và làm được
+bewältigen|Eine kommunikative Situation mit den verfügbaren sprachlichen Mitteln erfolgreich meistern.|dùng vốn tiếng mình có để xử lý được tình huống giao tiếp
+vorhersehbar|Man kann schon im Voraus damit rechnen, dass etwas geschehen wird.|có thể lường trước
+gegebenenfalls|Nur dann, wenn die Situation es erfordert.|nếu cần, tùy tình huống
+angemessen|So, wie es zum Ziel oder zur jeweiligen Situation passt.|phù hợp với mục tiêu hoặc tình huống cụ thể
+vorgesehen|Hier geht es darum, wie man ein Testergebnis deuten möchte.|theo cách người ra đề dự định diễn giải kết quả
+erforderlich|Ohne diese Hilfe gelingt die Aufgabe noch nicht.|mức hỗ trợ học viên còn cần để làm được bài`.split('\n').map(x=>x.split('|'))
+let hard=new Set('gegenüberstellen zusammenwirken zurückstellen erschließen präzisieren ausbleiben eingrenzen auseinandergehen voraussetzen berücksichtigen herausgreifen ineinandergreifen heranziehen aufgreifen entnehmen vorwegnehmen gewichten beibehalten innehalten unterstellen preisgeben abwägen zurückgreifen abstimmen erfassen zuordnen einbeziehen abbilden ableiten begründen übertragen festhalten unterscheiden deuten einschätzen anknüpfen abweichen auswerten herausarbeiten anregen anpassen sich'.split(' ').filter(x=>x!=='sich'))
+let n=0,h=0,f=0
+for(let [s,a] of Object.values(m).flat()){
+for(let hit of a){
+let name=w[hit[2][0]][0]
+if(hit[4]==='W'&&hard.has(name))hit[4]='H'
+if(hit[4]==='W'&&/^(?:die |der |das )?(Angemessenheit|Verlässlichkeit|Begründbarkeit|Tragfähigkeit|Autonomieförderung|Behaviorismus|Informationsverarbeitung|Spracherwerb|Internationalismus|Hördurchgang|Kontrastakzent|Vokalqualität|Melodieverlauf|Registerangabe|Flexionsform|formelhafte Wendung|Informationslücke|Sprachmittlung|Förderbedarf|Handlungsorientierung|Kann-Beschreibung|Selbsteinschätzung|Binnendifferenzierung|Lerngelegenheit|Lehrphilosophie|Lernumgebung|Unterrichtsentwurf|Wertentscheidung|Lerngewohnheit|Paradoxie|Beobachtungsmodell|Aussageabsicht|Wortverbindung|Rollenverständnis|Lernfeld|Textwerkstatt|Unterrichtsreihe|Mikroprojekt|Lehraktivität|Gruppenbildung|Präsenzunterricht|Rollenverteilung|Gesprächsbeitrag|Verbstellung|trennbare Verb|Possessivartikel)$/.test(name))hit[4]='F'
+}
+for(let {0:t,index:i} of s.matchAll(/\p{L}+/gu)){
+let x=t.toLowerCase(),k=rows.findIndex(([l])=>x===l||['e','en','em','es','er'].some(z=>l+z===x)||l.endsWith('en')&&l.slice(0,-2)+'t'===x)
+if(x==='erleichtert')k=8
+if(k<0)continue
+let row=rows[k]
+if(x==='unmittelbare')row=['unmittelbar','Gleich nach dem Vorbild sprechen die Lernenden das Gehörte nach.','nghe mẫu xong thì nhắc lại ngay']
+if(k===2&&s.includes('Rahmen'))row=['überschaubar','Es gibt nur so viele Möglichkeiten, dass Kinder den Überblick behalten.','có vừa đủ lựa chọn để trẻ tự quyết mà không bị rối']
+if(k===1&&x==='verlässliches')row=['verlässlich','Das gleiche Signal kündigt jedes Mal den Wechsel an.','tín hiệu được dùng nhất quán để trẻ biết sắp chuyển hoạt động']
+if(k===13&&s.includes('Ergebnis'))row=['zugänglich','Die Gruppe kann das bisherige Ergebnis weiterhin einsehen.','cả nhóm vẫn xem lại được kết quả đã làm']
+const prev=a.find(b=>b[0]<i+t.length&&b[0]+b[1].length>i)
+if(prev){if(prev[0]===i&&prev[1]===t&&!prev[3]&&prev[4]!=='S')prev[4]='H';continue}
+let id='H146_'+k+(row!==rows[k]?'b':'')
+w[id]=row;a.push([i,t,[id],'','H']);n++
+}
+a.sort((b,c)=>b[0]-c[0])
+let end=0
+for(let [i,t,ids,p,b] of a){
+if(i<end||s.slice(i,i+t.length)!==t||!ids.every(id=>w[id]?.length>=3))throw Error('Mốc từ cần kiểm tra · '+t)
+end=i+t.length;h+=b==='H';f+=b==='F'
+}
+}
+return {n,h,f}
+}
+  enrich(defs,groups)
   let mode='focus'
   try{
     mode=localStorage.getItem('methodik.lookupMode')||(localStorage.getItem('methodik.words')==='off'?'off':'focus')
   }catch{}
-  if(!['focus','all','quiet','off'].includes(mode))mode='focus'
+  if(!['focus','hard','all','quiet','off'].includes(mode))mode='focus'
   const card=document.createElement('div')
   card.className='word-card';card.hidden=true
   card.setAttribute('role','dialog');card.setAttribute('aria-label','Wörterbuch')
   card.innerHTML='<button class="word-close" aria-label="Schließen">×</button><div class="word-copy" role="button" tabindex="0" aria-expanded="false" aria-description="Antippen für die vietnamesische Bedeutung"></div>'
   document.body.append(card)
   const copy=card.querySelector('.word-copy')
+  const knownKey='methodik.known.v1'
+  let known=new Set()
+  try{
+    const saved=JSON.parse(localStorage.getItem(knownKey)||'[]')
+    if(Array.isArray(saved))known=new Set(saved.filter(x=>typeof x==='string'))
+  }catch{}
+  const learned=document.createElement('button')
+  learned.type='button'
+  learned.className='word-learned'
+  const hint=document.createElement('small')
+  hint.className='word-status'
+  hint.setAttribute('role','status')
+  card.append(learned,hint)
+  function updateKnown(){
+    for(const w of root.querySelectorAll('.word-hit'))w.classList.toggle('word-known',known.has(w.dataset.sense))
+    if(!current)return
+    const yes=known.has(current.dataset.sense)
+    learned.textContent=yes?'Wieder markieren':'Kenne ich schon'
+    learned.setAttribute('aria-pressed',String(yes))
+  }
+  learned.onclick=()=>{
+    if(!current)return
+    const key=current.dataset.sense
+    if(known.has(key))known.delete(key);else known.add(key)
+    updateKnown()
+    try{
+      localStorage.setItem(knownKey,JSON.stringify([...known]))
+      hint.textContent=known.has(key)?'Markierung entfernt. Das Wort bleibt antippbar.':'Markierung wieder aktiviert.'
+    }catch{hint.textContent='Nur für diese Sitzung gespeichert.'}
+  }
   let current,cleanup,leaveTimer,entered=false,serial=0,keyboard=false
   function close(restore=false){
     clearTimeout(leaveTimer);leaveTimer=null;serial++;cleanup?.();cleanup=null
@@ -36,7 +120,7 @@
     if(el.dataset.pair)el.parentElement.querySelectorAll('.word-hit').forEach(w=>{
       if(w!==el&&w.dataset.pair===el.dataset.pair)w.classList.add('word-related')
     })
-    copy.replaceChildren()
+    copy.replaceChildren();hint.textContent="";updateKnown()
     const entries=el._entries
     for(const item of entries){
       const box=document.createElement('div')
@@ -117,14 +201,20 @@
       if(!match)continue
       const [s,hits]=match,offset=text.indexOf(s),frag=document.createDocumentFragment()
       let pos=0
+      const first=new Map()
       for(const [a,str,ids,pair,type] of hits){
         const i=a+offset
         if(i<pos||text.slice(i,i+str.length)!==str)continue
         const el=document.createElement('span')
-        el.className='word-hit word-'+type
+        const [lemma,definition]=defs[ids[0]]
+        const sense=lemma+' · '+definition
+        const repeated=first.has(sense)&&(!pair||first.get(sense)!==pair)
+        if(!first.has(sense))first.set(sense,pair)
+        el.dataset.sense=sense
+        el.className='word-hit word-'+type+(repeated?' word-repeat':'')+(known.has(sense)?' word-known':'')
         el._entries=ids.map(id=>{
           const [name,ex,vi]=defs[id]
-          const kind=type==='S'?'Gesprächsfunktion':pair?'Zusammengehörige Teile':'Im Kontext'
+          const kind=type==='S'?'Gesprächsfunktion':pair?'Zusammengehörige Teile':type==='H'?'Wortschatz im Kontext':type==='F'?'Fachbegriff · DLL':'Im Kontext'
           return {name,ex,vi,kind}
         })
         el.textContent=str
@@ -144,7 +234,7 @@
     const control=document.createElement('select')
     control.className='word-toggle'
     control.setAttribute('aria-label','Wörterbuch und Markierungen')
-    for(const [value,label] of [['focus','Fachbegriffe'],['all','Alle Wörter'],['quiet','Lesemodus'],['off','Wörterbuch aus']]){
+    for(const [value,label] of [['focus','Fachbegriffe DLL'],['hard','Schwierige Wörter'],['all','Alle Wörter'],['quiet','Lesemodus'],['off','Wörterbuch aus']]){
       control.add(new Option(label,value))
     }
     control.value=mode

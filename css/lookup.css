@@ -19,7 +19,13 @@
 .word-line>span{flex:1 1 14rem;min-width:0;overflow-wrap:anywhere}
 select.word-toggle{font-size:16px;max-width:100%;min-height:44px;padding:7px 10px;border:1px solid #9bbfe0;cursor:pointer}
 .mast .word-hit{text-decoration-color:currentColor}
-[data-lookup=focus] .word-W,[data-lookup=focus] .word-S,[data-lookup=quiet] .word-hit{text-decoration:none}
+[data-lookup=focus] .word-hit:not(.word-F),[data-lookup=hard] .word-hit:not(.word-H),[data-lookup=quiet] .word-hit{text-decoration:none}
+[data-lookup] .word-hit.word-repeat,[data-lookup] .word-hit.word-known{text-decoration:none}
+.word-learned{background:#edf5ff;color:#0b548d;margin:0 16px 10px;border:1px solid #bbd7ee;border-radius:10px;min-height:44px;max-width:calc(100% - 32px);padding:8px 14px;font:600 16px/1.25 system-ui;cursor:pointer}
+.word-status:not(:empty){display:block;padding:0 16px 14px;line-height:1.4}
+.word-status:empty{display:none}
+.word-card .word-copy{cursor:pointer}
+.word-card{overscroll-behavior:contain}
 [data-lookup=all] .word-S{text-decoration:underline dashed #548d82 1px}
 .word-hit.word-related{background:#d8edff;color:#064f99;text-decoration:none}
 .word-copy{overflow-wrap:anywhere}
