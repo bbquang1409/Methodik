@@ -1,7 +1,7 @@
 // Local dictionary for the German reader. No notes or selected text leave the device.
 (()=>{
   const root=$('body'), ui=window.FloatingUIDOM
-  const defs=window.methodikReaderWords, groups=window.methodikReaderMarks
+  let defs=window.methodikReaderWords, groups=window.methodikReaderMarks
   if(!ui||!defs||!groups)return
   // Extend the dictionary loaded by the reader without changing its source files.
   function enrich(w,m){
@@ -56,7 +56,25 @@ end=i+t.length;h+=b==='H';f+=b==='F'
 }
 return {n,h,f}
 }
-  enrich(defs,groups)
+  try{
+    const [nextWords,nextMarks]=JSON.parse(JSON.stringify([defs,groups]))
+    enrich(nextWords,nextMarks)
+    defs=nextWords
+    groups=nextMarks
+  }catch(error){
+    console.warn('Methodik: Basiswörterbuch aktiv.',error)
+  }
+  function contextLine(s,at){
+    const pattern=/[^.!?]+(?:[.!?]+[“”»"]*|$)/gu
+    for(const m of s.matchAll(pattern)){
+      if(m.index<=at&&at<m.index+m[0].length)return m[0].trim()
+    }
+    return s
+  }
+  function syncTabs(w){
+    const visible=mode==='all'||mode==='focus'&&w.classList.contains('word-F')||mode==='hard'&&w.classList.contains('word-H')
+    w.tabIndex=visible&&!w.classList.contains('word-known')&&!w.classList.contains('word-repeat')?0:-1
+  }
   let mode='focus'
   try{
     mode=localStorage.getItem('methodik.lookupMode')||(localStorage.getItem('methodik.words')==='off'?'off':'focus')
@@ -82,7 +100,7 @@ return {n,h,f}
   hint.setAttribute('role','status')
   card.append(learned,hint)
   function updateKnown(){
-    for(const w of root.querySelectorAll('.word-hit'))w.classList.toggle('word-known',known.has(w.dataset.sense))
+    for(const w of root.querySelectorAll('.word-hit')){w.classList.toggle('word-known',known.has(w.dataset.sense));syncTabs(w)}
     if(!current)return
     const yes=known.has(current.dataset.sense)
     learned.textContent=yes?'Wieder markieren':'Kenne ich schon'
@@ -124,9 +142,11 @@ return {n,h,f}
     const entries=el._entries
     for(const item of entries){
       const box=document.createElement('div')
-      for(const [tag,txt] of [['strong',item.name],['small',item.kind],['p',item.ex],['p',item.vi]]){
+      for(const [tag,txt,cls] of [['strong',item.name],['small',item.kind],['small','Bedeutung','sense-label'],['p',item.ex],['small',item.label,'sense-label'],['p',item.quote,'context-line'],['p',item.context,'context-line'],['p',item.vi,'vi']]){
+        if(!txt)continue
         const line=document.createElement(tag);line.textContent=txt
-        if(txt===item.vi)line.lang='vi'
+        if(cls==='vi'){line.lang='vi';line.hidden=true}
+        else if(cls)line.className=cls
         box.append(line)
       }
       copy.append(box)
@@ -206,6 +226,7 @@ return {n,h,f}
         const i=a+offset
         if(i<pos||text.slice(i,i+str.length)!==str)continue
         const el=document.createElement('span')
+        if(!ids.length||!ids.every(id=>Array.isArray(defs[id])&&defs[id].length>=3))continue
         const [lemma,definition]=defs[ids[0]]
         const sense=lemma+' · '+definition
         const repeated=first.has(sense)&&(!pair||first.get(sense)!==pair)
@@ -215,13 +236,19 @@ return {n,h,f}
         el._entries=ids.map(id=>{
           const [name,ex,vi]=defs[id]
           const kind=type==='S'?'Gesprächsfunktion':pair?'Zusammengehörige Teile':type==='H'?'Wortschatz im Kontext':type==='F'?'Fachbegriff · DLL':'Im Kontext'
-          return {name,ex,vi,kind}
+          const key=name.replace(/^(der|die|das) /,'')
+          const term=window.methodikTerms?.[name]||window.methodikTerms?.[key]
+          const pilot=cur?.id==='4-1'
+          const meaning=term?.[1]||ex
+          const context=pilot&&term?.[2]||((term&&meaning!==ex)?ex:'')
+          const quote=contextLine(s,a)
+          return {name,ex:meaning,vi:pilot&&term?.[2]?term[0]:vi,kind,context,quote,label:/[.!?]/.test(s)?'Im Satz':'Im Abschnitt'}
         })
         el.textContent=str
         el.dataset.word=el._entries[0].name
         if(pair)el.dataset.pair=pair
         el.setAttribute('role','button');el.setAttribute('aria-expanded','false')
-        el.setAttribute('aria-haspopup','dialog');el.tabIndex=0
+        el.setAttribute('aria-haspopup','dialog');syncTabs(el)
         frag.append(text.slice(pos,i),el);pos=i+str.length
       }
       if(pos){frag.append(text.slice(pos));node.replaceWith(frag)}
@@ -249,6 +276,7 @@ return {n,h,f}
         mark(root.querySelector('.mast'),groups[cur.n+'-b']||[])
         mark(article,groups[cur.id]||[],true)
       }
+      if(mode!=='off')updateKnown()
     }
     control.onchange=()=>{
       close();mode=control.value;paint()

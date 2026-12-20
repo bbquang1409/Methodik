@@ -29,3 +29,5 @@ select.word-toggle{font-size:16px;max-width:100%;min-height:44px;padding:7px 10p
 [data-lookup=all] .word-S{text-decoration:underline dashed #548d82 1px}
 .word-hit.word-related{background:#d8edff;color:#064f99;text-decoration:none}
 .word-copy{overflow-wrap:anywhere}
+
+.word-copy .sense-label{color:#0b5994;font-size:14px;font-weight:650;margin-top:9px}.word-copy .context-line{font-size:15px;line-height:1.42}.word-copy [lang=vi][hidden]{display:none}
